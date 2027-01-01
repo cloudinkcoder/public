@@ -1,0 +1,68 @@
+name: Build PDF to Releases
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每天 1:15 执行 (即北京时间 9:15)
+    - cron: "15 1 * * *"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build-latex.yml
+      - "**/*.tex"
+
+permissions:
+  contents: write
+
+env:
+  TYPST_VERSION: "0.15.1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          # English fonts
+          sudo apt-get install -y --no-install-recommends \
+            fonts-noto-core fonts-texgyre
+          # CJK fonts
+          sudo apt-get install -y --no-install-recommends \
+            fonts-noto-cjk
+          # Refresh fonts cache
+          sudo apt-get install -y --no-install-recommends fontconfig
+          fc-cache -fv
+
+      - name: Install Typst
+        run: |
+          curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
+          echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+
+      - name: Compile All Typst files
+        run: |
+          make all
+
+      - name: Move PDF files
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          bash run.sh
+
+      - name: (Debug Step) List generated PDF files
+        run: |
+          find $GITHUB_WORKSPACE -name "*.pdf"
+
+      - name: Publish latest
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Latest Build
+          tag_name: latest
+          files: dist/*.pdf
