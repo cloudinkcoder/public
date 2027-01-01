@@ -1,0 +1,55 @@
+name: Build PDF to Releases
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build.yml
+      - "**/*.typ"
+
+permissions:
+  contents: write
+
+env:
+  TYPST_VERSION: "0.15.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          # English fonts
+          sudo apt-get install -y --no-install-recommends \
+            fonts-noto-core fonts-texgyre
+          # CJK fonts
+          sudo apt-get install -y --no-install-recommends \
+            fonts-noto-cjk
+          # Refresh fonts cache
+          sudo apt-get install -y --no-install-recommends fontconfig
+          fc-cache -fv
+
+      - name: Install Typst
+        run: |
+          curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
+          echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+
+      - name: Compile All Typst files
+        run: |
+          make all
+
+      - name: (Debug Step) List generated PDF files
+        run: |
+          find $GITHUB_WORKSPACE -name "*.pdf"
+
+      - name: Publish latest
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Latest Build
+          tag_name: latest
+          files: archlinux-hussar.pdf
