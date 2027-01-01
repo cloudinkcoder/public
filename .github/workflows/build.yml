@@ -46,14 +46,19 @@ jobs:
         run: |
           make all
 
+      - name: Move PDF files
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          bash run.sh
+
       - name: (Debug Step) List generated PDF files
         run: |
           find $GITHUB_WORKSPACE -name "*.pdf"
 
       - name: Publish latest
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v3
         with:
           name: Latest Build
           tag_name: latest
-          files: archlinux-hussar.pdf
+          files: dist/*.pdf
