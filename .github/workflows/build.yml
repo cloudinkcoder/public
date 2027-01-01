@@ -2,6 +2,9 @@ name: Build PDF to Releases
 
 on:
   workflow_dispatch:
+  schedule:
+    # 每天 2:15 执行 (即北京时间 10:15)
+    - cron: "15 2 * * *"
   push:
     branches: [main]
     paths:
@@ -48,6 +51,7 @@ jobs:
           find $GITHUB_WORKSPACE -name "*.pdf"
 
       - name: Publish latest
+        if: github.event_name == 'schedule'
         uses: softprops/action-gh-release@v3
         with:
           name: Latest Build
