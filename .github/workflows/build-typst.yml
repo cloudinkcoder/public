@@ -1,10 +1,7 @@
-name: Build PDF to Releases (Typst)
+name: Build PDF (Typst)
 
 on:
   workflow_dispatch:
-  schedule:
-    # 每天 2:15 执行 (即北京时间 10:15)
-    - cron: "15 2 * * *"
   push:
     branches: [main]
     paths:
@@ -50,19 +47,6 @@ jobs:
         run: |
           make typst
 
-      - name: Move PDF files
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          bash run.sh
-
       - name: (Debug Step) List generated PDF files
         run: |
           find $GITHUB_WORKSPACE -name "*.pdf"
-
-      - name: Publish latest
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v3
-        with:
-          name: Latest Build
-          tag_name: latest
-          files: dist/*.pdf

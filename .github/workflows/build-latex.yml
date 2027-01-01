@@ -1,10 +1,7 @@
-name: Build PDF to Releases (LaTeX)
+name: Build PDF (LaTeX)
 
 on:
   workflow_dispatch:
-  schedule:
-    # 每天 1:15 执行 (即北京时间 9:15)
-    - cron: "15 1 * * *"
   push:
     branches: [main]
     paths:
@@ -33,19 +30,6 @@ jobs:
         run: |
           make docker
 
-      - name: Move PDF files
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          bash run.sh
-
       - name: (Debug Step) List generated PDF files
         run: |
           find $GITHUB_WORKSPACE -name "*.pdf"
-
-      - name: Publish latest
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v3
-        with:
-          name: Latest Build
-          tag_name: latest
-          files: dist/*.pdf
