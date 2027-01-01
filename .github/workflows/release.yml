@@ -36,7 +36,6 @@ jobs:
           make docker
 
       - name: Move PDF files
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           bash run.sh
 
@@ -45,7 +44,6 @@ jobs:
           find $GITHUB_WORKSPACE -name "*.pdf"
 
       - name: Publish latest
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v3
         with:
           name: Latest Build
@@ -81,7 +79,6 @@ jobs:
           make typst
 
       - name: Move PDF files
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           bash run.sh
 
@@ -90,7 +87,6 @@ jobs:
           find $GITHUB_WORKSPACE -name "*.pdf"
 
       - name: Publish latest
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v3
         with:
           name: Latest Build
