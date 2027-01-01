@@ -17,6 +17,10 @@ permissions:
 env:
   TYPST_VERSION: "0.15.1"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
