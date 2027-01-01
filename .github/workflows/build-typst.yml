@@ -1,4 +1,4 @@
-name: Build PDF to Releases
+name: Build PDF to Releases (Typst)
 
 on:
   workflow_dispatch:
