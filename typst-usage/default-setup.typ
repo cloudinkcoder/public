@@ -40,7 +40,7 @@ code default setup:
 ```
 size: 0.8em
 // 由于 Typst 本身就默认设置 0.8em, 所以如果想要实现 0.88em 的效果
-// 0.8em * 1.1 = 0.88em
+// (source) 0.8em * 1.1 = 0.88em (target)
 // 最终要填上 1.1em, 才能实现 0.88em 的效果
 ```
 
