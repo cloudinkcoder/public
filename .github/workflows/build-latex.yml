@@ -1,4 +1,4 @@
-name: Build PDF to Releases
+name: Build LaTeX PDF to Releases
 
 on:
   workflow_dispatch:
@@ -14,9 +14,6 @@ on:
 permissions:
   contents: write
 
-env:
-  TYPST_VERSION: "0.15.1"
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -28,27 +25,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install fonts
+      - name: Pull Docker image
         run: |
-          sudo apt-get update
-          # English fonts
-          sudo apt-get install -y --no-install-recommends \
-            fonts-noto-core fonts-texgyre
-          # CJK fonts
-          sudo apt-get install -y --no-install-recommends \
-            fonts-noto-cjk
-          # Refresh fonts cache
-          sudo apt-get install -y --no-install-recommends fontconfig
-          fc-cache -fv
+          docker pull ghcr.io/ac2learn/texlive:latest
 
-      - name: Install Typst
+      - name: Compile All LaTeX files via Docker
         run: |
-          curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
-          echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
-
-      - name: Compile All Typst files
-        run: |
-          make all
+          make docker
 
       - name: Move PDF files
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
