@@ -21,15 +21,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - name: Pull Docker image
         run: |
           docker pull ghcr.io/ac2learn/texlive:latest
-
       - name: Compile All LaTeX files via Docker
         run: |
           make docker
-
       - name: (Debug Step) List generated PDF files
         run: |
           find $GITHUB_WORKSPACE -name "*.pdf"

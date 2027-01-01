@@ -26,27 +26,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - name: Pull Docker image
         run: |
           docker pull ghcr.io/ac2learn/texlive:latest
-
       - name: Compile All LaTeX files via Docker
         run: |
           make docker
-
       - name: Move PDF files
         run: |
           bash run.sh
-
       - name: (Debug Step) List generated PDF files
         run: |
           find $GITHUB_WORKSPACE -name "*.pdf"
-
       - name: Publish latest
         uses: softprops/action-gh-release@v3
         with:
           name: Latest Build
+          body_path: notes.md
           tag_name: latest
           files: dist/*.pdf
 
@@ -55,7 +51,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - name: Install fonts
         run: |
           sudo apt-get update
@@ -68,27 +63,23 @@ jobs:
           # Refresh fonts cache
           sudo apt-get install -y --no-install-recommends fontconfig
           fc-cache -fv
-
       - name: Install Typst
         run: |
           curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
           echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
-
       - name: Compile All Typst files
         run: |
           make typst
-
       - name: Move PDF files
         run: |
           bash run.sh
-
       - name: (Debug Step) List generated PDF files
         run: |
           find $GITHUB_WORKSPACE -name "*.pdf"
-
       - name: Publish latest
         uses: softprops/action-gh-release@v3
         with:
           name: Latest Build
+          body_path: notes.md
           tag_name: latest
           files: dist/*.pdf

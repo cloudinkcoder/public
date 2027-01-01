@@ -24,7 +24,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - name: Install fonts
         run: |
           sudo apt-get update
@@ -37,16 +36,13 @@ jobs:
           # Refresh fonts cache
           sudo apt-get install -y --no-install-recommends fontconfig
           fc-cache -fv
-
       - name: Install Typst
         run: |
           curl -sSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
           echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
-
       - name: Compile All Typst files
         run: |
           make typst
-
       - name: (Debug Step) List generated PDF files
         run: |
           find $GITHUB_WORKSPACE -name "*.pdf"
