@@ -48,7 +48,7 @@ jobs:
 
       - name: Compile All Typst files
         run: |
-          make all
+          make typst
 
       - name: Move PDF files
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
