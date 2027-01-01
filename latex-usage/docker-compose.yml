@@ -1,0 +1,9 @@
+services:
+  texlive:
+    image: ghcr.io/ac2learn/texlive:latest
+    volumes:
+      - .:/work/src
+      - ./out:/work/out
+    working_dir: /work/src
+    command: >
+      sh -c "lualatex main.tex && lualatex main.tex"
