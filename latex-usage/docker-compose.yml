@@ -6,4 +6,4 @@ services:
       - ./out:/work/out
     working_dir: /work/src
     command: >
-      sh -c "lualatex main.tex && lualatex -jobname=latex-usage main.tex"
+      sh -c "lualatex -jobname=latex-usage main.tex && lualatex -jobname=latex-usage main.tex"

@@ -5,7 +5,7 @@
 all: build
 
 build:
-	lualatex main.tex && lualatex -jobname=latex-usage main.tex
+	lualatex -jobname=latex-usage main.tex && lualatex -jobname=latex-usage main.tex
 
 docker:
 	sudo docker compose up
