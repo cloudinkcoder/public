@@ -7,6 +7,9 @@ on:
     paths:
       - .github/workflows/build-latex.yml
       - "**/*.tex"
+      - "**/*.bib"
+      - "**/*.cls"
+      - "**/*.sty"
 
 permissions:
   contents: write
